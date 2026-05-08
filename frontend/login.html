@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chama Mashinani - Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+        }
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .auth-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            width: 100%;
+            max-width: 450px;
+        }
+        .auth-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .auth-header i {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        .auth-body {
+            padding: 30px;
+        }
+        .form-control {
+            border-radius: 10px;
+            border: 2px solid #e2e8f0;
+            padding: 12px;
+        }
+        .form-control:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+        .btn-auth {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: 600;
+            width: 100%;
+        }
+        .btn-auth:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102,126,234,0.4);
+        }
+        .toggle-link {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .toggle-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .alert {
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="auth-header">
+                <i class="fas fa-handshake"></i>
+                <h2>Chama Mashinani</h2>
+                <p class="mb-0">AI-Powered Chama Management</p>
+            </div>
+            
+            <div class="auth-body">
+                <!-- Login Form -->
+                <div id="loginForm">
+                    <h4 class="mb-3">Welcome Back</h4>
+                    <div id="loginAlert"></div>
+                    <form onsubmit="handleLogin(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Username</label>
+                            <input type="text" id="loginUsername" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" id="loginPassword" class="form-control" required>
+                        </div>
+                        <div class="mb-3 text-end">
+                            <a href="#" onclick="showForgotPassword()" class="text-decoration-none">Forgot Password?</a>
+                        </div>
+                        <button type="submit" class="btn-auth">Login</button>
+                    </form>
+                    <div class="toggle-link">
+                        <a href="#" onclick="showRegister()">Don't have an account? Register here</a>
+                    </div>
+                </div>
+                
+              <!-- Register Form with Group Selection -->
+<div id="registerForm" style="display:none;">
+    <h4 class="mb-3">Create Account & Join Chama</h4>
+    <div id="registerAlert"></div>
+    <form onsubmit="handleRegister(event)">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">First Name</label>
+                <input type="text" id="regFirstName" class="form-control" required>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Last Name</label>
+                <input type="text" id="regLastName" class="form-control" required>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            <input type="text" id="regUsername" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" id="regEmail" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" id="regPhone" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">ID Number</label>
+            <input type="text" id="regIdNumber" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Select Chama Group</label>
+            <select id="regGroup" class="form-control" required>
+                <option value="">-- Select a Chama Group --</option>
+            </select>
+            <small class="text-muted">Choose which Chama group you want to join</small>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" id="regPassword" class="form-control" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Confirm Password</label>
+            <input type="password" id="regConfirmPassword" class="form-control" required>
+        </div>
+        <button type="submit" class="btn-auth">Register & Join</button>
+    </form>
+    <div class="toggle-link">
+        <a href="#" onclick="showLogin()">Already have an account? Login here</a>
+    </div>
+</div>
+                
+                <!-- Forgot Password Form -->
+                <div id="forgotForm" style="display:none;">
+                    <h4 class="mb-3">Reset Password</h4>
+                    <div id="forgotAlert"></div>
+                    <form onsubmit="handleForgotPassword(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Email Address</label>
+                            <input type="email" id="forgotEmail" class="form-control" required>
+                            <small class="text-muted">We'll send you a reset token</small>
+                        </div>
+                        <button type="submit" class="btn-auth">Send Reset Token</button>
+                    </form>
+                    <div class="toggle-link mt-3">
+                        <a href="#" onclick="showLogin()">Back to Login</a>
+                    </div>
+                </div>
+                
+                <!-- Reset Password Form -->
+                <div id="resetForm" style="display:none;">
+                    <h4 class="mb-3">Set New Password</h4>
+                    <div id="resetAlert"></div>
+                    <form onsubmit="handleResetPassword(event)">
+                        <div class="mb-3">
+                            <label class="form-label">Reset Token</label>
+                            <input type="text" id="resetToken" class="form-control" required>
+                            <small class="text-muted">Enter the token sent to your email</small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">New Password</label>
+                            <input type="password" id="newPassword" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Confirm Password</label>
+                            <input type="password" id="confirmPassword" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn-auth">Reset Password</button>
+                    </form>
+                    <div class="toggle-link mt-3">
+                        <a href="#" onclick="showLogin()">Back to Login</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://127.0.0.1:8000/api';
+        
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('forgotForm').style.display = 'none';
+            document.getElementById('resetForm').style.display = 'none';
+        }
+        
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('forgotForm').style.display = 'none';
+            document.getElementById('resetForm').style.display = 'none';
+        }
+        
+        function showForgotPassword() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('forgotForm').style.display = 'block';
+            document.getElementById('resetForm').style.display = 'none';
+        }
+        
+        function showResetPassword() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'none';
+            document.getElementById('forgotForm').style.display = 'none';
+            document.getElementById('resetForm').style.display = 'block';
+        }
+        
+        async function handleLogin(event) {
+            event.preventDefault();
+            const alertDiv = document.getElementById('loginAlert');
+            
+            try {
+                const response = await fetch(`${API}/login/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        username: document.getElementById('loginUsername').value,
+                        password: document.getElementById('loginPassword').value
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    localStorage.setItem('user', JSON.stringify(data.user));
+                    localStorage.setItem('isLoggedIn', 'true');
+                    window.location.href = 'index.html';
+                } else {
+                    alertDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                }
+            } catch(error) {
+                alertDiv.innerHTML = `<div class="alert alert-danger">Connection error: ${error.message}</div>`;
+            }
+        }
+        
+      async function handleRegister(event) {
+            event.preventDefault();
+            const alertDiv = document.getElementById('registerAlert');
+            
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+            const selectedGroup = document.getElementById('regGroup').value;
+            
+            if (password !== confirmPassword) {
+                alertDiv.innerHTML = `<div class="alert alert-danger">Passwords do not match</div>`;
+                return;
+            }
+            
+            if (!selectedGroup) {
+                alertDiv.innerHTML = `<div class="alert alert-danger">Please select a Chama group to join</div>`;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API}/register/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        username: document.getElementById('regUsername').value,
+                        email: document.getElementById('regEmail').value,
+                        password: password,
+                        first_name: document.getElementById('regFirstName').value,
+                        last_name: document.getElementById('regLastName').value,
+                        phone_number: document.getElementById('regPhone').value,
+                        id_number: document.getElementById('regIdNumber').value,
+                        group_id: selectedGroup
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alertDiv.innerHTML = `<div class="alert alert-success">${data.message}<br>You will be added to the group after admin approval.</div>`;
+                    setTimeout(() => showLogin(), 3000);
+                } else {
+                    alertDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                }
+            } catch(error) {
+                alertDiv.innerHTML = `<div class="alert alert-danger">Connection error: ${error.message}</div>`;
+            }
+        }
+            
+        async function handleForgotPassword(event) {
+            event.preventDefault();
+            const alertDiv = document.getElementById('forgotAlert');
+            
+            try {
+                const response = await fetch(`${API}/forgot-password/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        email: document.getElementById('forgotEmail').value
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alertDiv.innerHTML = `
+                        <div class="alert alert-success">
+                            Reset token generated!<br>
+                            <strong>Token: ${data.reset_token}</strong><br>
+                            (In production, this would be sent to your email)
+                        </div>
+                    `;
+                    localStorage.setItem('resetToken', data.reset_token);
+                    setTimeout(() => showResetPassword(), 3000);
+                } else {
+                    alertDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                }
+            } catch(error) {
+                alertDiv.innerHTML = `<div class="alert alert-danger">Connection error: ${error.message}</div>`;
+            }
+        }
+        
+        async function handleResetPassword(event) {
+            event.preventDefault();
+            const alertDiv = document.getElementById('resetAlert');
+            
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            if (newPassword !== confirmPassword) {
+                alertDiv.innerHTML = `<div class="alert alert-danger">Passwords do not match</div>`;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API}/reset-password/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        token: document.getElementById('resetToken').value,
+                        new_password: newPassword
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    alertDiv.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+                    setTimeout(() => showLogin(), 3000);
+                } else {
+                    alertDiv.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                }
+            } catch(error) {
+                alertDiv.innerHTML = `<div class="alert alert-danger">Connection error: ${error.message}</div>`;
+            }
+        }
+        
+        // Check if already logged in
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            window.location.href = 'index.html';
+        }
+        // Load available groups for registration
+        async function loadGroupsForRegistration() {
+            try {
+                const response = await fetch(`${API}/groups/`);
+                const data = await response.json();
+                
+                const groupSelect = document.getElementById('regGroup');
+                if (data.groups && data.groups.length > 0) {
+                    groupSelect.innerHTML = '<option value="">-- Select a Chama Group --</option>' +
+                        data.groups.map(g => `<option value="${g.id}">${g.name} - KSh ${g.contribution_amount}/month</option>`).join('');
+                } else {
+                    groupSelect.innerHTML = '<option value="">No groups available. Contact admin.</option>';
+                }
+            } catch(error) {
+                console.error('Error loading groups:', error);
+            }
+        }
+
+        // Update showRegister function to load groups
+        function showRegister() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('registerForm').style.display = 'block';
+            document.getElementById('forgotForm').style.display = 'none';
+            document.getElementById('resetForm').style.display = 'none';
+            loadGroupsForRegistration(); // Load groups when showing register form
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Contribution Approvals</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 20px;
+        }
+        .container {
+            margin-top: 30px;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .btn-approve {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+        }
+        .btn-reject {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 8px;
+            margin-left: 10px;
+        }
+        .pending-badge {
+            background: #ffc107;
+            color: #000;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            margin-right: 20px;
+        }
+        .notification-dropdown {
+            position: absolute;
+            right: 0;
+            top: 50px;
+            width: 350px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: none;
+            max-height: 400px;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+        .notification-item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+        }
+        .notification-item:hover {
+            background: #f8f9fa;
+        }
+        .notification-item.unread {
+            background: #e3f2fd;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container-fluid">
+            <h3><i class="fas fa-handshake"></i> Chama Mashinani - Admin Panel</h3>
+            <div>
+                <div class="notification-bell" id="notificationBell">
+                    <i class="fas fa-bell fa-lg"></i>
+                    <span id="notificationCount" class="badge bg-danger" style="position: absolute; top: -5px; right: -10px;">0</span>
+                    <div id="notificationDropdown" class="notification-dropdown">
+                        <div class="p-2 bg-light"><strong>Notifications</strong></div>
+                        <div id="notificationList"></div>
+                    </div>
+                </div>
+                <button class="btn btn-light ms-3" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+    
+    <div class="container">
+        <div class="card">
+            <div class="card-header bg-white">
+                <h5><i class="fas fa-clock"></i> Pending Contribution Approvals</h5>
+                <p class="text-muted">Review and approve member contributions</p>
+            </div>
+            <div class="card-body">
+                <div id="pendingList">Loading...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = 'http://127.0.0.1:8000/api';
+        
+        // Check admin login
+        const user = JSON.parse(localStorage.getItem('user') || '{}');
+        if (!localStorage.getItem('isLoggedIn') || !user.is_staff) {
+            window.location.href = 'login.html';
+        }
+        
+        // Load pending contributions
+        async function loadPendingContributions() {
+            try {
+                const response = await fetch(`${API}/pending-contributions/`);
+                const data = await response.json();
+                
+                if (data.success && data.pending_contributions.length > 0) {
+                    document.getElementById('pendingList').innerHTML = `
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr><th>Member</th><th>Group</th><th>Amount</th><th>Due Date</th><th>Reference</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody>
+                                    ${data.pending_contributions.map(c => `
+                                        <tr>
+                                            <td><strong>${c.member_name}</strong></td>
+                                            <td>${c.group_name}</td>
+                                            <td><span class="badge bg-primary">KSh ${parseInt(c.amount).toLocaleString()}</span></td>
+                                            <td>${new Date(c.due_date).toLocaleDateString()}</td>
+                                            <td>${c.reference_number || '-'}</td>
+                                            <td>
+                                                <button class="btn btn-sm btn-approve" onclick="showApproveModal(${c.id}, '${c.member_name}', ${c.amount})">
+                                                    <i class="fas fa-check"></i> Approve
+                                                </button>
+                                                <button class="btn btn-sm btn-reject" onclick="showRejectModal(${c.id}, '${c.member_name}')">
+                                                    <i class="fas fa-times"></i> Reject
+                                                </button>
+                                              </td>
+                                         </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                } else {
+                    document.getElementById('pendingList').innerHTML = `
+                        <div class="alert alert-success text-center">
+                            <i class="fas fa-check-circle fa-2x mb-2"></i>
+                            <h5>No Pending Approvals!</h5>
+                            <p>All contributions have been processed.</p>
+                        </div>
+                    `;
+                }
+            } catch(error) {
+                document.getElementById('pendingList').innerHTML = `<div class="alert alert-danger">Error loading contributions: ${error.message}</div>`;
+            }
+        }
+        
+        // Show approve modal with note
+        function showApproveModal(id, memberName, amount) {
+            const note = prompt(`Approve contribution from ${memberName} of KSh ${amount}\n\nEnter admin note (optional):`);
+            approveContribution(id, note);
+        }
+        
+        // Approve contribution
+        async function approveContribution(id, adminNote) {
+            try {
+                const response = await fetch(`${API}/approve-contribution/${id}/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ admin_note: adminNote || 'Approved by admin' })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('✅ Contribution approved! User will be notified.');
+                    loadPendingContributions();
+                    loadNotifications();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch(error) {
+                alert('Connection error: ' + error.message);
+            }
+        }
+        
+        // Show reject modal
+        function showRejectModal(id, memberName) {
+            const reason = prompt(`Reject contribution from ${memberName}\n\nEnter rejection reason:`);
+            if (reason) {
+                rejectContribution(id, reason);
+            }
+        }
+        
+        // Reject contribution
+        async function rejectContribution(id, reason) {
+            try {
+                const response = await fetch(`${API}/reject-contribution/${id}/`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ rejection_reason: reason })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    alert('❌ Contribution rejected. User will be notified.');
+                    loadPendingContributions();
+                    loadNotifications();
+                } else {
+                    alert('Error: ' + data.error);
+                }
+            } catch(error) {
+                alert('Connection error: ' + error.message);
+            }
+        }
+        
+        // Load notifications
+        async function loadNotifications() {
+            try {
+                const response = await fetch(`${API}/notifications/`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('notificationCount').innerText = data.unread_count;
+                    
+                    const notificationList = document.getElementById('notificationList');
+                    if (data.notifications.length > 0) {
+                        notificationList.innerHTML = data.notifications.map(n => `
+                            <div class="notification-item ${!n.is_read ? 'unread' : ''}" onclick="markRead(${n.id})">
+                                <small class="text-muted">${new Date(n.created_at).toLocaleString()}</small>
+                                <div class="fw-bold">${n.title}</div>
+                                <div class="small">${n.message}</div>
+                            </div>
+                        `).join('');
+                    } else {
+                        notificationList.innerHTML = '<div class="text-center p-3 text-muted">No notifications</div>';
+                    }
+                }
+            } catch(error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+        
+        // Mark notification as read
+        async function markRead(id) {
+            try {
+                await fetch(`${API}/notifications/${id}/read/`, { method: 'POST' });
+                loadNotifications();
+            } catch(error) {
+                console.error('Error:', error);
+            }
+        }
+        
+        // Toggle notification dropdown
+        document.getElementById('notificationBell').addEventListener('click', () => {
+            const dropdown = document.getElementById('notificationDropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        });
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.notification-bell')) {
+                document.getElementById('notificationDropdown').style.display = 'none';
+            }
+        });
+        
+        function logout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('isLoggedIn');
+            window.location.href = 'login.html';
+        }
+        
+        // Load data
+        loadPendingContributions();
+        loadNotifications();
+        
+        // Refresh every 30 seconds
+        setInterval(() => {
+            loadPendingContributions();
+            loadNotifications();
+        }, 30000);
+    </script>
+</body>
+</html>
